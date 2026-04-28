@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Harvest Planner</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<style>
+body{font-family:Poppins;background:#f1f5f9;margin:0}
+header{background:#16a34a;color:white;padding:15px;font-size:20px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.container{max-width:900px;margin:auto;padding:20px}
+.card{background:white;padding:15px;border-radius:12px;margin-top:10px;box-shadow:0 4px 10px rgba(0,0,0,0.05)}
+input{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #ccc}
+button{padding:10px;border:none;border-radius:8px;cursor:pointer;margin-top:5px}
+.header-btn{margin-top:0;background:transparent;color:white;border:1px solid #ffffff80;font-weight:600;justify-self:start}
+.header-btn:hover{background:#ffffff20}
+.header-title{margin:0;justify-self:center;font-size:22px;font-weight:700}
+.logout-btn{justify-self:end;margin-top:0}
+.primary{background:#16a34a;color:white}
+.danger{background:#dc2626;color:white}
+.flex{display:flex;gap:10px}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+
+<header>
+<button class="header-btn" onclick="window.location.href='farmer.html'">Back to Farmer Page</button>
+<h1 class="header-title">Harvest Planner</h1>
+<button class="logout-btn" onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div id="authBox">
+<h2>Login / Signup</h2>
+<input id="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button class="primary" onclick="login()">Login</button>
+<button onclick="signup()">Signup</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+
+<h2>➕ Plan Harvest</h2>
+<input id="crop" placeholder="Crop Name">
+<input id="area" placeholder="Area (acres)">
+<input id="yield" placeholder="Expected Yield (kg)">
+<input type="date" id="plant">
+<input type="date" id="harvest">
+<button class="primary" onclick="addPlan()">Save Plan</button>
+
+<h2>📋 Your Harvest Plans</h2>
+<div id="list"></div>
+
+</div>
+
+</div>
+
+<script>
+// 🔥 FIREBASE CONFIG (YOUR REAL ONE)
+const firebaseConfig = {
+  apiKey: "AIzaSyBjPBv2O-AHyEyLS2o3RFbzJ6KBUMSpFls",
+  authDomain: "farmer-45905.firebaseapp.com",
+  projectId: "farmer-45905",
+  storageBucket: "farmer-45905.firebasestorage.app",
+  messagingSenderId: "223830819339",
+  appId: "1:223830819339:web:c78a0b02b323bb9a4c7d0e"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+// AUTH
+function signup(){
+  auth.createUserWithEmailAndPassword(
+    email.value, password.value
+  ).catch(e=>alert(e.message));
+}
+
+function login(){
+  auth.signInWithEmailAndPassword(
+    email.value, password.value
+  ).catch(e=>alert(e.message));
+}
+
+function logout(){
+  auth.signOut();
+}
+
+// AUTH STATE
+auth.onAuthStateChanged(user=>{
+  if(user){
+    authBox.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+    loadPlans();
+  }else{
+    authBox.classList.remove("hidden");
+    dashboard.classList.add("hidden");
+  }
+});
+
+// ADD PLAN
+async function addPlan(){
+  const user = auth.currentUser;
+
+  if(!crop.value || !harvest.value){
+    alert("Fill required fields");
+    return;
+  }
+
+  await db.collection("harvestPlans").add({
+    farmerId:user.uid,
+    cropName:crop.value,
+    area:area.value,
+    expectedYield:Number(yield.value),
+    plantingDate:plant.value,
+    harvestDate:harvest.value,
+    createdAt:new Date()
+  });
+
+  crop.value = area.value = yield.value = plant.value = harvest.value = "";
+  loadPlans();
+}
+
+// LOAD
+async function loadPlans(){
+  const user = auth.currentUser;
+
+  const snapshot = await db.collection("harvestPlans")
+    .where("farmerId","==",user.uid)
+    .get();
+
+  list.innerHTML = "";
+
+  const today = new Date();
+
+  snapshot.forEach(doc=>{
+    const d = doc.data();
+    const harvestDate = new Date(d.harvestDate);
+
+    const diff = Math.ceil((harvestDate - today)/(1000*60*60*24));
+
+    let status = "🌱 Growing";
+    if(diff <= 0) status = "✅ Ready";
+    else if(diff < 5) status = "⚠️ Almost Ready";
+
+    list.innerHTML += `
+      <div class="card">
+        <b>${d.cropName}</b><br>
+        🌱 ${d.area || "-"} acres<br>
+        ⚖️ ${d.expectedYield || 0} kg<br>
+        📅 ${d.harvestDate}<br>
+        <b>${status}</b><br>
+        ${diff > 0 ? diff + " days left" : "Harvest now!"}
+
+        <div class="flex">
+          <button onclick="editPlan('${doc.id}','${d.expectedYield}')">Edit</button>
+          <button class="danger" onclick="deletePlan('${doc.id}')">Delete</button>
+        </div>
+      </div>
+    `;
+  });
+
+  if(snapshot.empty){
+    list.innerHTML = `<p>No harvest plans yet</p>`;
+  }
+}
+
+// DELETE
+async function deletePlan(id){
+  await db.collection("harvestPlans").doc(id).delete();
+  loadPlans();
+}
+
+// EDIT
+async function editPlan(id,oldYield){
+  const newYield = prompt("New yield:", oldYield);
+  if(!newYield) return;
+
+  await db.collection("harvestPlans").doc(id).update({
+    expectedYield:Number(newYield)
+  });
+
+  loadPlans();
+}
+</script>
+
+</body>
+</html>

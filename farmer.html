@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FarmDirect | Farmer Partner</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{background:#f8fafc;color:#1e293b;overflow-x:hidden}
+header{position:fixed;width:100%;top:0;background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);display:flex;justify-content:space-between;align-items:center;padding:20px 8%;z-index:1000;border-bottom:1px solid #e2e8f0}
+.logo{font-size:24px;font-weight:700;color:#16a34a}
+.logo span{font-size:14px;font-weight:400;color:#64748b;margin-left:8px}
+nav a{text-decoration:none;margin:0 15px;color:#334155;font-weight:500;transition:0.3s}
+nav a:hover{color:#16a34a}
+.btn{padding:10px 22px;border-radius:8px;border:none;cursor:pointer;font-weight:500}
+.btn-primary{background:#16a34a;color:white}
+.btn-primary:hover{background:#15803d}
+.btn-outline{background:transparent;border:2px solid #16a34a;color:#16a34a}
+.btn-outline:hover{background:#16a34a;color:white}
+.farm-hero{display:flex;align-items:center;justify-content:space-between;padding:150px 8% 80px;background:linear-gradient(120deg,#dcfce7,#f0fdf4)}
+.farm-hero-text{max-width:600px}
+.farm-hero-text h1{font-size:42px;font-weight:700;line-height:1.2;margin-bottom:20px}
+.farm-hero-text p{font-size:18px;color:#475569;margin-bottom:30px}
+.farm-hero img{width:450px;border-radius:20px;box-shadow:0 20px 40px rgba(0,0,0,0.1)}
+.farm-badge{background:#16a34a;color:white;font-weight:600;font-size:14px;padding:6px 16px;border-radius:40px;display:inline-block;margin-bottom:20px}
+.stats-farm{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;background:white;border-radius:24px;padding:30px;box-shadow:0 10px 30px rgba(0,0,0,0.05);margin:30px 0}
+.stat-farm-item{text-align:center}
+.stat-farm-item h3{font-size:32px;color:#16a34a}
+.stat-farm-item p{color:#64748b;font-size:14px}
+.section{padding:60px 8%}
+.section-title{display:flex;align-items:center;gap:15px;margin-bottom:40px}
+.section-title h2{font-size:28px;font-weight:600}
+.section-title .chip{background:#e2e8f0;padding:6px 15px;border-radius:40px;font-size:14px;color:#334155}
+.inventory-table{background:white;border-radius:28px;padding:25px;box-shadow:0 10px 30px rgba(0,0,0,0.05);border:1px solid #e2e8f0;width:100%;border-collapse:collapse;margin-bottom:40px}
+.inventory-table th{text-align:left;padding:15px 10px;color:#475569;font-weight:500;border-bottom:2px solid #e2e8f0}
+.inventory-table td{padding:15px 10px;border-bottom:1px solid #f1f5f9}
+.inventory-table tr:last-child td{border-bottom:none}
+.stock-indicator{display:flex;align-items:center;gap:8px}
+.bar{width:100px;height:8px;background:#e2e8f0;border-radius:10px;overflow:hidden}
+.fill{height:100%;background:#16a34a}
+.status{font-size:12px;font-weight:600;padding:5px 12px;border-radius:30px}
+.status.active{background:#dcfce7;color:#166534}
+.status.low{background:#fff3cd;color:#856404}
+.status.harvest{background:#e0f2fe;color:#0369a1}
+.edit-btn{background:none;border:1px solid #cbd5e1;padding:5px 15px;border-radius:30px;cursor:pointer;color:#334155;transition:0.2s}
+.edit-btn:hover{background:#16a34a;color:white;border-color:#16a34a}
+.order-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:25px;margin-top:30px}
+.order-card{background:white;border-radius:20px;padding:25px;box-shadow:0 5px 20px rgba(0,0,0,0.03);border:1px solid #e2e8f0}
+.order-header{display:flex;justify-content:space-between;margin-bottom:15px}
+.farm-detail{display:flex;align-items:center;gap:15px;background:#f1f5f9;border-radius:16px;padding:20px;margin:30px 0}
+.farm-detail-icon{width:50px;height:50px;background:#16a34a20;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.empty-state{text-align:center;padding:60px 20px;background:white;border-radius:20px;border:2px dashed #e2e8f0;margin-bottom:30px}
+.empty-state svg{width:80px;height:80px;fill:#cbd5e1;margin-bottom:20px}
+.empty-state h3{font-size:20px;color:#334155;margin-bottom:10px}
+.empty-state p{color:#64748b;margin-bottom:20px}
+footer{background:#0f172a;color:#cbd5e1;padding:50px 8%;display:flex;justify-content:space-between;flex-wrap:wrap}
+.footer-col{margin-bottom:30px}
+.footer-col h4{margin-bottom:15px;color:white}
+.footer-col a{display:block;color:#cbd5e1;text-decoration:none;margin-bottom:8px}
+.footer-col a:hover{color:white}
+@media(max-width:900px){
+header{flex-direction:column;gap:15px;position:relative}
+.farm-hero{flex-direction:column;text-align:center;padding-top:60px}
+.farm-hero img{margin-top:40px;width:100%}
+.stats-farm{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div id="google_translate_element"></div>
+<div class="logo">FarmDirect <span>farmer partner</span></div>
+<nav>
+<a href="#">Dashboard</a>
+<a href="add-crop.html">Inventory</a>
+<a href="harvestplanner.html">Harvests</a>
+<button onclick="logout()">Logout</button></nav>
+</header>
+
+<section class="farm-hero">
+<div class="farm-hero-text">
+<span class="farm-badge">🌾 verified farmer · since 2024</span>
+<h1>Green Valley Farm</h1>
+<p>5 acres organic farm · Getting started with FarmDirect</p>
+<div class="stats-farm">
+<div class="stat-farm-item">
+<h3 id="totalOrdersStat">0</h3>
+<p>Completed Orders</p>
+</div>
+<div class="stat-farm-item">
+<h3 id="totalHarvestedStat">0 kg</h3>
+<p>Harvested</p>
+</div>
+<div class="stat-farm-item">
+<h3 id="totalEarnedStat">₹0</h3>
+<p>Total Earned</p>
+</div>
+<div class="stat-farm-item">
+<h3>5.0</h3>
+<p>Rating</p>
+</div>
+</div>
+<button class="btn btn-outline" onclick="window.location.href='farm-setup-guide.html'">Farm Setup Guide</button>
+</div>
+<img src="https://images.unsplash.com/photo-1605000797499-95a51c5269ae?w=500" alt="Farmer with vegetables">
+</section>
+
+<section class="section">
+<div class="section-title">
+<h2>📦 Current Inventory</h2>
+<span class="chip" id="inventoryStatus">loading...</span>
+</div>
+
+<!-- Empty State for Inventory -->
+<div id="inventoryList"></div>
+
+<div style="display:flex; gap:15px; justify-content:flex-end">
+<button class="btn btn-primary" onclick="goToAddCrop()">Add New Crop</button>
+</div>
+</section>
+
+<section class="section" style="background:#f8fafc">
+<div class="section-title">
+<h2>✅ Completed Orders</h2>
+<span id="completedOrdersChip" class="chip">0 orders</span>
+</div>
+
+<!-- Completed Orders Container -->
+<div id="completedOrdersList" class="order-grid"></div>
+</div>
+</section>
+
+<section class="section">
+<div class="section-title">
+<h2>🌱 Upcoming Harvest</h2>
+<span class="chip" id="upcomingHarvestStatus">loading...</span>
+</div>
+
+<div id="upcomingHarvestList"></div>
+</section>
+
+<section style="background:linear-gradient(120deg,#16a34a,#15803d); color:white; text-align:center; padding:60px 8%">
+<h2 style="font-size:32px; margin-bottom:20px">Start Your Farm Journey</h2>
+<p style="margin-bottom:30px">Join 500+ farmers who trust FarmDirect for fair prices and timely payments.</p>
+<button class="btn btn-primary" style="background:white; color:#16a34a; margin-right:15px">Complete Farm Profile</button>
+<button class="btn btn-outline" style="border-color:white; color:white">Talk to Advisor</button>
+</section>
+
+<footer>
+<div class="footer-col">
+<h4>FarmDirect Farmer</h4>
+<p>Empowering local farmers.</p>
+</div>
+<div class="footer-col">
+<h4>For Farmers</h4>
+<a href="#">Dashboard</a>
+<a href="#">Price Guide</a>
+<a href="#">Farming Tips</a>
+<a href="#">Success Stories</a>
+</div>
+<div class="footer-col">
+<h4>Support</h4>
+<a href="#">Farmer Help</a>
+<a href="#">Payment Support</a>
+<a href="#">Terms for Farmers</a>
+</div>
+<div class="footer-col">
+<h4>Contact</h4>
+<a href="#">farmers@farmdirect.in</a>
+<a href="#">+91 98765 43210</a>
+</div>
+</footer>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBjPBv2O-AHyEyLS2o3RFbzJ6KBUMSpFls",
+  authDomain: "farmer-45905.firebaseapp.com",
+  projectId: "farmer-45905",
+  storageBucket: "farmer-45905.firebasestorage.app",
+  messagingSenderId: "223830819339",
+  appId: "1:223830819339:web:c78a0b02b323bb9a4c7d0e"
+};
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+</script>
+
+<script>
+  function logout(){
+  auth.signOut();
+  window.location.href = "login.html";
+}
+auth.onAuthStateChanged(async (user) => {
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  const doc = await db.collection("users").doc(user.uid).get();
+  const data = doc.data();
+
+  if (!data || data.userType !== "farmer") {
+    alert("Access denied");
+    window.location.href = "login.html";
+    return;
+  }
+
+  loadInventory();
+  loadFarmerOrders();
+  loadUpcomingHarvests();
+});
+</script>
+<script>
+function goToAddCrop(){
+  window.location.href = "add-crop.html";
+}
+
+function goToHarvestPlanner(){
+  window.location.href = "harvestplanner.html";
+}
+</script>
+<script>
+// Load farmer's inventory
+async function loadInventory(){
+  const user = auth.currentUser;
+  if(!user) return;
+
+  const snapshot = await db.collection("inventory")
+    .where("farmerId","==",user.uid)
+    .get();
+
+  const list = document.getElementById("inventoryList");
+  const status = document.getElementById("inventoryStatus");
+
+  list.innerHTML = "";
+
+  if(snapshot.empty){
+    status.innerText = "no crops listed";
+
+    list.innerHTML = `
+      <div class="empty-state">
+        <h3>No crops in inventory</h3>
+        <p>Start by adding your first crop.</p>
+        <button class="btn btn-primary" onclick="goToAddCrop()">+ Add Crop</button>
+      </div>
+    `;
+    return;
+  }
+
+  status.innerText = snapshot.size + " crops";
+
+  snapshot.forEach(doc=>{
+    const d = doc.data();
+
+    list.innerHTML += `
+      <div class="card">
+        <b>${d.name}</b><br>
+        ${d.quantity} kg<br>
+        ₹${d.price}
+      </div>
+    `;
+  });
+}
+
+// Add new crop to inventory
+async function addCrop(cropData) {
+  try {
+    await db.collection('inventory').add({
+      farmerId: auth.currentUser.uid,
+      ...cropData,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    loadInventory();
+    alert('Crop added successfully!');
+  } catch (error) {
+    console.error('Error adding crop:', error);
+  }
+}
+
+// Update crop quantity
+async function updateCropQuantity(cropId, newQuantity) {
+  try {
+    await db.collection('inventory').doc(cropId).update({
+      quantity: newQuantity,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    loadInventory();
+  } catch (error) {
+    console.error('Error updating quantity:', error);
+  }
+}
+
+function groupOrdersByGroupId(orders) {
+  const grouped = {};
+  orders.forEach((order) => {
+    const key = order.orderGroupId || order.id;
+    if (!grouped[key]) grouped[key] = [];
+    grouped[key].push(order);
+  });
+  return Object.entries(grouped).map(([groupId, items]) => ({ groupId, items }));
+}
+
+function getGroupTotal(items) {
+  const first = items[0] || {};
+  const storedTotal = Number(first.orderTotal);
+  if (Number.isFinite(storedTotal) && storedTotal > 0) {
+    return storedTotal;
+  }
+
+  return items.reduce((sum, item) => {
+    const totalPrice = Number(item.totalPrice);
+    if (Number.isFinite(totalPrice) && totalPrice > 0) return sum + totalPrice;
+
+    const itemTotal = Number(item.itemTotal) || 0;
+    const deliveryCharge = Number(item.deliveryCharge) || 0;
+    if (itemTotal > 0) return sum + itemTotal + deliveryCharge;
+
+    const quantity = Number(item.quantity) || 0;
+    const pricePerKg = Number(item.pricePerKg) || 0;
+    return sum + (quantity * pricePerKg) + deliveryCharge;
+  }, 0);
+}
+
+function calculateFarmerEarnings(orderTotal, hasDeliveryCharge) {
+  const driverCut = hasDeliveryCharge ? 80 : 50;
+  const platformFee = 50;
+  return Math.max(0, orderTotal - driverCut - platformFee);
+}
+
+async function fetchDeliveredFarmerOrders(userId) {
+  try {
+    const indexedSnapshot = await db.collection('orders')
+      .where('farmerId', '==', userId)
+      .where('status', '==', 'delivered')
+      .get();
+
+    return indexedSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+  } catch (error) {
+    console.warn('Falling back to farmer orders query without status index:', error);
+
+    const fallbackSnapshot = await db.collection('orders')
+      .where('farmerId', '==', userId)
+      .get();
+
+    return fallbackSnapshot.docs
+      .map((doc) => ({ id: doc.id, ...doc.data() }))
+      .filter((order) => order.status === 'delivered');
+  }
+}
+
+function updateFarmerStatsFromOrders(orders, groups) {
+  let totalEarned = 0;
+  let totalHarvested = 0;
+
+  orders.forEach((order) => {
+    const total = Number(order.orderTotal) || Number(order.totalPrice) || 0;
+    const hasDeliveryCharge = Number(order.deliveryCharge || 0) > 0;
+    totalEarned += calculateFarmerEarnings(total, hasDeliveryCharge);
+    totalHarvested += Number(order.quantity) || 0;
+  });
+
+  const totalOrdersStat = document.getElementById('totalOrdersStat');
+  const totalHarvestedStat = document.getElementById('totalHarvestedStat');
+  const totalEarnedStat = document.getElementById('totalEarnedStat');
+
+  if (totalOrdersStat) totalOrdersStat.innerText = String(groups.length);
+  if (totalHarvestedStat) totalHarvestedStat.innerText = totalHarvested + ' kg';
+  if (totalEarnedStat) totalEarnedStat.innerText = '₹' + totalEarned;
+}
+
+function renderCompletedOrders(groups) {
+  const chip = document.getElementById('completedOrdersChip');
+  if (chip) chip.innerText = `${groups.length} orders`;
+
+  const list = document.getElementById('completedOrdersList');
+  list.innerHTML = '';
+
+  if (groups.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state" style="grid-column: 1/-1">
+        <h3>No completed orders</h3>
+        <p>Your completed orders will appear here.</p>
+      </div>
+    `;
+    return;
+  }
+
+  groups.forEach(({ groupId, items }) => {
+    const total = getGroupTotal(items);
+    const hasDeliveryCharge = items.some((item) => Number(item.deliveryCharge || 0) > 0);
+    const farmerEarning = calculateFarmerEarnings(total, hasDeliveryCharge);
+    const itemDetails = items.map((item) => `${item.cropName || 'Item'} x ${item.quantity || 0}kg`).join(', ');
+    const completedAt = items[0].deliveredAt || items[0].updatedAt;
+    const completedDate = completedAt ? new Date(completedAt.seconds * 1000).toLocaleString() : 'Recently';
+
+    const card = document.createElement('div');
+    card.className = 'order-card';
+    card.innerHTML = `
+      <div class="order-header">
+        <div>
+          <strong>Order ${groupId}</strong><br>
+          <span style="color:#64748b;font-size:13px">${completedDate}</span>
+        </div>
+        <span style="background:#dcfce7;color:#166534;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:600">Delivered</span>
+      </div>
+      <div style="margin-top:12px;border-top:1px solid #e2e8f0;padding-top:12px">
+        <div style="margin:8px 0;color:#475569">Items: ${itemDetails}</div>
+        <div style="margin:8px 0;font-weight:600">Order Total: ₹${total}</div>
+        <div style="margin:8px 0;color:#64748b;font-size:13px">Driver Cut: ₹${hasDeliveryCharge ? 80 : 50}</div>
+        <div style="margin:8px 0;color:#64748b;font-size:13px">Platform Fee: ₹50</div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0;font-weight:600;color:#16a34a;font-size:15px">Your Earning: ₹${farmerEarning}</div>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+// Load completed orders for farmer
+async function loadFarmerOrders() {
+  const user = auth.currentUser;
+  if (!user) return;
+
+  try {
+    const orders = await fetchDeliveredFarmerOrders(user.uid);
+    const groups = groupOrdersByGroupId(orders).sort((a, b) => {
+      const aTime = a.items[0]?.createdAt?.seconds || 0;
+      const bTime = b.items[0]?.createdAt?.seconds || 0;
+      return bTime - aTime;
+    });
+
+    renderCompletedOrders(groups);
+    updateFarmerStatsFromOrders(orders, groups);
+  } catch (error) {
+    console.error('Error loading orders:', error);
+  }
+}
+
+async function loadUpcomingHarvests() {
+  const user = auth.currentUser;
+  if (!user) return;
+
+  const list = document.getElementById("upcomingHarvestList");
+  const status = document.getElementById("upcomingHarvestStatus");
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  list.innerHTML = "";
+
+  try {
+    const snapshot = await db.collection("harvestPlans")
+      .where("farmerId", "==", user.uid)
+      .get();
+
+    if (snapshot.empty) {
+      status.innerText = "no planned harvests";
+      list.innerHTML = `
+        <div class="empty-state">
+          <h3>No harvest plans yet</h3>
+          <p>Create your first harvest plan to track ready dates and expected yield.</p>
+          <button class="btn btn-primary" onclick="goToHarvestPlanner()">Plan Your First Harvest</button>
+        </div>
+      `;
+      return;
+    }
+
+    const plans = snapshot.docs
+      .map((doc) => ({ id: doc.id, ...doc.data() }))
+      .sort((a, b) => String(a.harvestDate || "").localeCompare(String(b.harvestDate || "")));
+
+    const upcomingCount = plans.filter((plan) => {
+      if (!plan.harvestDate) return false;
+      const harvestDate = new Date(plan.harvestDate);
+      harvestDate.setHours(0, 0, 0, 0);
+      return harvestDate >= today;
+    }).length;
+
+    status.innerText = `${plans.length} planned (${upcomingCount} upcoming)`;
+
+    plans.forEach((plan) => {
+      const harvestDate = plan.harvestDate ? new Date(plan.harvestDate) : null;
+      let subtitle = "No harvest date";
+      let badge = "Unknown";
+
+      if (harvestDate && !Number.isNaN(harvestDate.getTime())) {
+        harvestDate.setHours(0, 0, 0, 0);
+        const daysLeft = Math.ceil((harvestDate - today) / (1000 * 60 * 60 * 24));
+        if (daysLeft <= 0) {
+          badge = "Ready";
+          subtitle = "Ready to harvest";
+        } else if (daysLeft <= 5) {
+          badge = "Almost ready";
+          subtitle = `${daysLeft} day${daysLeft === 1 ? "" : "s"} left`;
+        } else {
+          badge = "Growing";
+          subtitle = `${daysLeft} days left`;
+        }
+      }
+
+      list.innerHTML += `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:12px;align-items:center">
+            <b>${plan.cropName || "Unnamed Crop"}</b>
+            <span class="status active">${badge}</span>
+          </div>
+          <div style="margin-top:8px;color:#475569">Harvest Date: ${plan.harvestDate || "-"}</div>
+          <div style="color:#64748b">Expected Yield: ${plan.expectedYield || 0} kg</div>
+          <div style="color:#64748b">Area: ${plan.area || "-"} acres</div>
+          <div style="margin-top:6px;font-weight:600;color:#16a34a">${subtitle}</div>
+        </div>
+      `;
+    });
+  } catch (error) {
+    status.innerText = "unable to load";
+    list.innerHTML = `
+      <div class="empty-state">
+        <h3>Could not load harvest plans</h3>
+        <p>Please try again in a moment.</p>
+      </div>
+    `;
+    console.error("Error loading harvest plans:", error);
+  }
+}
+
+async function updateFarmerStats() {
+  const user = auth.currentUser;
+  if (!user) return;
+
+  try {
+    const orders = await fetchDeliveredFarmerOrders(user.uid);
+    const groups = groupOrdersByGroupId(orders);
+    updateFarmerStatsFromOrders(orders, groups);
+  } catch (error) {
+    console.error('Error updating stats:', error);
+  }
+}
+
+</script>
+<script type="text/javascript">
+function googleTranslateElementInit() {
+  new google.translate.TranslateElement({
+    pageLanguage: 'en',
+    includedLanguages: 'en,hi,mr,bn,ta,te,kn,ml,gu,pa',
+    layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+  }, 'google_translate_element');
+}
+</script>
+
+<script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmDirect | Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+    body{background:linear-gradient(120deg,#f1f5f9,#ffffff);min-height:100vh;display:flex;align-items:center;justify-content:center}
+    .login-container{background:white;padding:40px;border-radius:20px;box-shadow:0 20px 40px rgba(0,0,0,0.1);width:100%;max-width:400px}
+    .logo{font-size:28px;font-weight:700;color:#16a34a;text-align:center;margin-bottom:30px}
+    .tab-container{display:flex;margin-bottom:30px;border-bottom:2px solid #e2e8f0}
+    .tab{flex:1;text-align:center;padding:10px;cursor:pointer;font-weight:500;color:#64748b}
+    .tab.active{color:#16a34a;border-bottom:2px solid #16a34a;margin-bottom:-2px}
+    .form-group{margin-bottom:20px}
+    .form-group label{display:block;margin-bottom:8px;color:#334155;font-weight:500}
+    .form-group input{width:100%;padding:12px;border:1px solid #e2e8f0;border-radius:8px;font-size:16px}
+    .form-group select{width:100%;padding:12px;border:1px solid #e2e8f0;border-radius:8px;font-size:16px}
+    .btn-login{width:100%;padding:14px;background:#16a34a;color:white;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;margin-bottom:15px}
+    .btn-login:hover{background:#15803d}
+    .error-message{color:#dc2626;font-size:14px;margin-top:5px;display:none}
+    .user-type-selector{display:flex;gap:10px;margin-bottom:20px}
+    .user-type-option{flex:1;text-align:center;padding:10px;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer}
+    .user-type-option.selected{border:2px solid #16a34a;background:#dcfce7}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <div style="position:absolute; top:20px; right:20px;">
+  <div id="google_translate_element"></div>
+</div>
+  <div class="login-container">
+    <div class="logo">FarmDirect</div>
+    
+    <div class="tab-container">
+      <div class="tab active" onclick="switchTab('login')">Login</div>
+      <div class="tab" onclick="switchTab('signup')">Sign Up</div>
+    </div>
+
+    <!-- Login Form -->
+    <form id="loginForm">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="loginEmail" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" required>
+      </div>
+      <button type="submit" class="btn-login">Login</button>
+      <div class="error-message" id="loginError"></div>
+    </form>
+
+    <!-- Signup Form (hidden by default) -->
+    <form id="signupForm" class="hidden">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="signupName" required>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="signupEmail" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="signupPassword" required>
+      </div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <input type="password" id="signupConfirmPassword" required>
+      </div>
+      <div class="form-group">
+        <label>I am a:</label>
+        <div class="user-type-selector">
+          <div class="user-type-option selected" onclick="selectUserType('consumer')">Consumer</div>
+          <div class="user-type-option" onclick="selectUserType('delivery')">Delivery</div>
+          <div class="user-type-option" onclick="selectUserType('farmer')">Farmer</div>
+        </div>
+        <input type="hidden" id="userType" value="consumer">
+      </div>
+      <button type="submit" class="btn-login">Sign Up</button>
+      <div class="error-message" id="signupError"></div>
+    </form>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <script>
+    // Your Firebase configuration
+   const firebaseConfig = {
+  apiKey: "AIzaSyBjPBv2O-AHyEyLS2o3RFbzJ6KBUMSpFls",
+  authDomain: "farmer-45905.firebaseapp.com",
+  projectId: "farmer-45905",
+  storageBucket: "farmer-45905.firebasestorage.app",
+  messagingSenderId: "223830819339",
+  appId: "1:223830819339:web:c78a0b02b323bb9a4c7d0e"
+};
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    auth.onAuthStateChanged(async (user) => {
+  if (!user) return;
+
+  const doc = await db.collection("users").doc(user.uid).get();
+  const data = doc.data();
+
+  if (!data) return;
+
+  switch(data.userType) {
+    case 'consumer':
+      window.location.href = 'consumer.html';
+      break;
+    case 'delivery':
+      window.location.href = 'delivery.html';
+      break;
+    case 'farmer':
+      window.location.href = 'farmer.html';
+      break;
+  }
+});
+
+    // Tab switching
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      if (tab === 'login') {
+        document.querySelector('.tab:first-child').classList.add('active');
+        document.getElementById('loginForm').classList.remove('hidden');
+        document.getElementById('signupForm').classList.add('hidden');
+      } else {
+        document.querySelector('.tab:last-child').classList.add('active');
+        document.getElementById('loginForm').classList.add('hidden');
+        document.getElementById('signupForm').classList.remove('hidden');
+      }
+    }
+
+    // User type selection
+    function selectUserType(type) {
+      document.querySelectorAll('.user-type-option').forEach(opt => opt.classList.remove('selected'));
+      event.target.classList.add('selected');
+      document.getElementById('userType').value = type;
+    }
+
+    // Login form handler
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      
+      try {
+        const userCredential = await auth.signInWithEmailAndPassword(email, password);
+        const user = userCredential.user;
+        
+        // Get user type from Firestore
+        const userDoc = await db.collection('users').doc(user.uid).get();
+        const userData = userDoc.data();
+        
+        // Redirect based on user type
+        switch(userData.userType) {
+          case 'consumer':
+            window.location.href = 'consumer.html';
+            break;
+          case 'delivery':
+            window.location.href = 'delivery.html';
+            break;
+          case 'farmer':
+  window.location.href = 'farmer.html';
+            break;
+          default:
+            window.location.href = 'index.html';
+        }
+      } catch (error) {
+        document.getElementById('loginError').style.display = 'block';
+        document.getElementById('loginError').textContent = error.message;
+      }
+    });
+
+    // Signup form handler
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const name = document.getElementById('signupName').value;
+      const email = document.getElementById('signupEmail').value;
+      const password = document.getElementById('signupPassword').value;
+      const confirmPassword = document.getElementById('signupConfirmPassword').value;
+      const userType = document.getElementById('userType').value;
+      
+      if (password !== confirmPassword) {
+        document.getElementById('signupError').style.display = 'block';
+        document.getElementById('signupError').textContent = 'Passwords do not match';
+        return;
+      }
+      
+      try {
+        const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+        const user = userCredential.user;
+        
+        // Create user profile in Firestore
+        await db.collection('users').doc(user.uid).set({
+          name: name,
+          email: email,
+          userType: userType,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          status: 'active'
+        });
+        
+        // Create role-specific data
+        if (userType === 'farmer') {
+          await db.collection('farms').doc(user.uid).set({
+            name: name + "'s Farm",
+            acres: 0,
+            verified: false,
+            joinedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } else if (userType === 'delivery') {
+          await db.collection('deliveryProfiles').doc(user.uid).set({
+            name: name,
+            totalDeliveries: 0,
+            rating: 5.0,
+            joinedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
+        
+        // Redirect to appropriate portal
+        switch(userType) {
+          case 'consumer':
+            window.location.href = 'consumer.html';
+            break;
+          case 'delivery':
+            window.location.href = 'delivery.html';
+            break;
+          case 'farmer':
+            window.location.href = 'farmer-supplier.html';
+            break;
+        }
+      } catch (error) {
+        document.getElementById('signupError').style.display = 'block';
+        document.getElementById('signupError').textContent = error.message;
+      }
+    });
+  </script>
+  <script type="text/javascript">
+function googleTranslateElementInit() {
+  new google.translate.TranslateElement({
+    pageLanguage: 'en',
+    includedLanguages: 'en,hi,mr,bn,ta,te,kn,ml,gu,pa',
+    layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+  }, 'google_translate_element');
+}
+</script>
+
+<script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>

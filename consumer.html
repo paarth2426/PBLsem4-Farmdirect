@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FarmDirect | Shop</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins}
+body{background:#f8fafc}
+
+header{
+position:sticky;top:0;background:white;z-index:1000;
+display:flex;justify-content:space-between;align-items:center;
+padding:15px 20px;border-bottom:1px solid #eee
+}
+
+.logo{font-size:22px;font-weight:700;color:#16a34a}
+
+.search{
+flex:1;margin:0 20px;
+}
+.search input{
+width:100%;padding:10px;border-radius:8px;border:1px solid #ccc
+}
+
+.btn{padding:10px 15px;border:none;border-radius:8px;cursor:pointer}
+.primary{background:#16a34a;color:white}
+
+.container{padding:20px}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+gap:15px
+}
+
+.card{
+background:white;border-radius:12px;padding:15px;
+box-shadow:0 5px 15px rgba(0,0,0,0.05)
+}
+
+.card h3{font-size:16px}
+.price{color:#16a34a;font-weight:700;margin:5px 0}
+
+.qty{
+display:flex;gap:5px;margin:10px 0
+}
+.qty input{
+width:60px;padding:5px;border:1px solid #ccc;border-radius:6px
+}
+
+.cart{
+position:fixed;bottom:20px;right:20px;
+background:#16a34a;color:white;padding:15px;border-radius:12px;
+cursor:pointer
+}
+
+.live-orders-tab{
+position:fixed;bottom:20px;left:20px;
+background:#0f766e;color:white;padding:12px 14px;border-radius:12px;
+cursor:pointer;z-index:1200;font-weight:600;box-shadow:0 8px 18px rgba(15,118,110,0.25)
+}
+
+.live-orders-tab-count{
+display:inline-flex;align-items:center;justify-content:center;
+min-width:22px;height:22px;border-radius:999px;margin-left:8px;
+padding:0 7px;background:white;color:#0f766e;font-size:12px;font-weight:700
+}
+
+#authBox{
+position:fixed;inset:0;background:#00000080;
+display:flex;align-items:center;justify-content:center;z-index:2000
+}
+.auth-card{
+background:white;padding:20px;border-radius:12px;width:300px
+}
+.auth-card input{
+width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px
+}
+
+.modal-backdrop{
+position:fixed;inset:0;background:#00000080;
+display:none;align-items:center;justify-content:center;z-index:3000
+}
+
+.modal-backdrop.show{display:flex}
+
+.modal-card{
+background:white;padding:20px;border-radius:12px;width:min(92vw,420px)
+}
+
+.modal-title{font-size:20px;font-weight:600;margin-bottom:12px}
+
+.summary-items{
+max-height:180px;overflow:auto;border:1px solid #eee;border-radius:8px;
+padding:10px;margin-bottom:12px
+}
+
+.summary-line{
+display:flex;justify-content:space-between;align-items:center;
+margin:8px 0;font-size:14px
+}
+
+.summary-total{
+font-size:17px;font-weight:700;border-top:1px solid #eee;padding-top:10px;margin-top:8px
+}
+
+.modal-actions{
+display:flex;gap:10px;justify-content:flex-end;margin-top:15px
+}
+
+.muted{color:#64748b}
+
+.live-orders-popup{
+background:white;padding:20px;border-radius:12px;width:min(92vw,520px);
+max-height:min(80vh,620px);overflow:auto
+}
+
+.live-orders-popup h2{font-size:18px;margin-bottom:10px}
+
+.live-orders-list{display:flex;flex-direction:column;gap:10px}
+
+.live-order-item{
+display:flex;flex-direction:column;gap:10px;
+padding:10px;border:1px solid #eee;border-radius:8px
+}
+
+.live-order-header{
+display:flex;justify-content:space-between;align-items:center;width:100%
+}
+
+.order-group-items{display:flex;flex-direction:column;gap:6px;width:100%}
+
+.order-group-item{
+display:flex;justify-content:space-between;align-items:center;
+font-size:14px;color:#334155
+}
+
+.status-pill{
+padding:6px 10px;border-radius:999px;font-size:12px;font-weight:600
+}
+
+.status-placed{background:#e0f2fe;color:#0369a1}
+.status-allotted{background:#fef9c3;color:#854d0e}
+.status-way{background:#dcfce7;color:#166534}
+.status-reached{background:#ede9fe;color:#5b21b6}
+
+@media(max-width:700px){
+.cart{right:12px;bottom:12px}
+.live-orders-tab{left:12px;bottom:12px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">FarmDirect</div>
+<div class="search">
+<input id="searchInput" placeholder="Search crops..." oninput="filterCrops()">
+</div>
+<button onclick="logout()" class="btn">Logout</button>
+</header>
+
+<div class="container">
+<div class="grid" id="products"></div>
+</div>
+
+<div class="cart" onclick="checkout()">
+Cart (<span id="cartCount">0</span>)
+</div>
+
+<div class="live-orders-tab" onclick="openLiveOrdersPopup()">
+  Live Orders <span id="liveOrdersCount" class="live-orders-tab-count">0</span>
+</div>
+
+<div id="orderModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-title">Order Summary</div>
+    <div id="modalItems" class="summary-items"></div>
+    <div class="summary-line"><span>Subtotal</span><strong id="modalSubtotal">Rs 0</strong></div>
+    <div class="summary-line"><span>Delivery Charge</span><strong id="modalDelivery">Rs 0</strong></div>
+    <div class="summary-line summary-total"><span>Total</span><strong id="modalTotal">Rs 0</strong></div>
+    <p id="deliveryRuleText" class="muted" style="margin-top:8px;font-size:12px"></p>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeOrderModal()">Cancel</button>
+      <button class="btn primary" onclick="confirmOrder()">Confirm Order</button>
+    </div>
+  </div>
+</div>
+
+<div id="liveOrdersModal" class="modal-backdrop">
+  <div class="live-orders-popup">
+    <h2>Live Orders</h2>
+    <div id="liveOrdersList" class="live-orders-list">
+      <p class="muted">No live orders right now.</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeLiveOrdersPopup()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function logout(){
+  auth.signOut();
+  window.location.href = "login.html";
+}
+const FREE_DELIVERY_THRESHOLD = 300
+const DELIVERY_CHARGE = 40
+const firebaseConfig={
+apiKey:"AIzaSyBjPBv2O-AHyEyLS2o3RFbzJ6KBUMSpFls",
+authDomain:"farmer-45905.firebaseapp.com",
+projectId:"farmer-45905",
+storageBucket:"farmer-45905.firebasestorage.app",
+messagingSenderId:"223830819339",
+appId:"1:223830819339:web:c78a0b02b323bb9a4c7d0e"
+}
+firebase.initializeApp(firebaseConfig)
+
+const auth=firebase.auth()
+const db=firebase.firestore()
+
+let allCrops=[]
+let cart=[]
+let liveOrdersUnsubscribe=null
+
+auth.onAuthStateChanged(async (user)=>{
+  if(!user){
+    stopLiveOrdersListener()
+    window.location.href = "login.html";
+    return;
+  }
+
+  const doc = await db.collection("users").doc(user.uid).get();
+  const data = doc.data();
+
+  if(!data || data.userType !== "consumer"){
+    alert("Only consumers allowed");
+    stopLiveOrdersListener()
+    window.location.href = "login.html";
+    return;
+  }
+
+  loadProducts();
+  startLiveOrdersListener(user.uid)
+});
+
+async function loadProducts(){
+const snap=await db.collection("inventory").get()
+
+allCrops=snap.docs.map(d=>({id:d.id,...d.data()}))
+render(allCrops)
+}
+
+function render(data){
+const el=document.getElementById("products")
+el.innerHTML=""
+
+data.forEach(c=>{
+if(c.quantity<=0) return
+
+el.innerHTML+=`
+<div class="card">
+<h3>${c.name}</h3>
+<div>Stock: ${c.quantity}kg</div>
+<div class="price">₹${c.price}/kg</div>
+<div class="qty">
+<input id="q${c.id}" type="number" value="1" min="1" max="${c.quantity}">
+</div>
+<button class="primary" onclick="addToCart('${c.id}','${c.name}',${c.price},${c.quantity},'${c.farmerId}')">Add</button>
+</div>
+`
+})
+}
+
+function filterCrops(){
+const q=document.getElementById("searchInput").value.toLowerCase()
+render(allCrops.filter(c=>c.name.toLowerCase().includes(q)))
+}
+
+function addToCart(id,name,price,stock,farmerId){
+const qty=Number(document.getElementById("q"+id).value)
+
+if(qty<=0||qty>stock) return alert("Invalid qty")
+
+cart.push({id,name,price,qty,farmerId})
+document.getElementById("cartCount").innerText=cart.length
+}
+
+function calculateCartSummary(){
+const subtotal=cart.reduce((sum,item)=>sum+(item.qty*item.price),0)
+const delivery=subtotal>0&&subtotal<FREE_DELIVERY_THRESHOLD?DELIVERY_CHARGE:0
+const total=subtotal+delivery
+return {subtotal,delivery,total}
+}
+
+function checkout(){
+if(cart.length===0){
+alert("Your cart is empty")
+return
+}
+
+const summary=calculateCartSummary()
+const itemsHtml=cart.map(item=>`
+  <div class="summary-line">
+    <span>${item.name} x ${item.qty}</span>
+    <strong>Rs ${item.qty*item.price}</strong>
+  </div>
+`).join("")
+
+document.getElementById("modalItems").innerHTML=itemsHtml
+document.getElementById("modalSubtotal").innerText=`Rs ${summary.subtotal}`
+document.getElementById("modalDelivery").innerText=`Rs ${summary.delivery}`
+document.getElementById("modalTotal").innerText=`Rs ${summary.total}`
+document.getElementById("deliveryRuleText").innerText=
+summary.delivery>0
+?`Delivery charge applied because subtotal is below Rs ${FREE_DELIVERY_THRESHOLD}.`
+:`Free delivery unlocked for orders Rs ${FREE_DELIVERY_THRESHOLD} and above.`
+
+document.getElementById("orderModal").classList.add("show")
+}
+
+function closeOrderModal(){
+document.getElementById("orderModal").classList.remove("show")
+}
+
+function openLiveOrdersPopup(){
+document.getElementById("liveOrdersModal").classList.add("show")
+}
+
+function closeLiveOrdersPopup(){
+document.getElementById("liveOrdersModal").classList.remove("show")
+}
+
+function stopLiveOrdersListener(){
+if(liveOrdersUnsubscribe){
+liveOrdersUnsubscribe()
+liveOrdersUnsubscribe=null
+}
+}
+
+function getStatusUI(status){
+const map={
+pending:{text:"Placed",className:"status-placed"},
+placed:{text:"Placed",className:"status-placed"},
+assigned:{text:"Delivery driver allotted",className:"status-allotted"},
+delivery_assigned:{text:"Delivery driver allotted",className:"status-allotted"},
+picked_up:{text:"Driver is on the way",className:"status-way"},
+on_the_way:{text:"Driver is on the way",className:"status-way"},
+reached:{text:"Driver reached",className:"status-reached"},
+delivered:{text:"Delivered",className:"status-reached"}
+}
+return map[status]||null
+}
+
+function getStatusRank(status){
+const rank={
+pending:1,
+placed:1,
+assigned:2,
+delivery_assigned:2,
+picked_up:3,
+on_the_way:3,
+reached:4,
+delivered:5
+}
+return rank[status]||0
+}
+
+function buildOrderGroupKey(order){
+if(order.orderGroupId) return order.orderGroupId
+
+const createdAtSec=order.createdAt&&order.createdAt.seconds?order.createdAt.seconds:0
+const total=order.orderTotal||order.orderSubtotal||0
+return `${createdAtSec}-${total}`
+}
+
+function groupOrdersByBatch(orders){
+const grouped={}
+
+orders.forEach(order=>{
+const key=buildOrderGroupKey(order)
+if(!grouped[key]) grouped[key]=[]
+grouped[key].push(order)
+})
+
+return Object.values(grouped)
+}
+
+function getGroupStatus(group){
+if(group.length===0) return null
+
+let minStatus=group[0].status
+let minRank=getStatusRank(group[0].status)
+
+for(let i=1;i<group.length;i++){
+const r=getStatusRank(group[i].status)
+if(r<minRank){
+minRank=r
+minStatus=group[i].status
+}
+}
+
+return getStatusUI(minStatus)
+}
+
+function renderLiveOrders(orders){
+const el=document.getElementById("liveOrdersList")
+const countEl=document.getElementById("liveOrdersCount")
+
+if(orders.length===0){
+el.innerHTML='<p class="muted">No live orders right now.</p>'
+if(countEl) countEl.innerText="0"
+return
+}
+
+const groups=groupOrdersByBatch(orders)
+.sort((a,b)=>{
+const aSec=a[0]&&a[0].createdAt&&a[0].createdAt.seconds?a[0].createdAt.seconds:0
+const bSec=b[0]&&b[0].createdAt&&b[0].createdAt.seconds?b[0].createdAt.seconds:0
+return bSec-aSec
+})
+
+el.innerHTML=groups.map(group=>{
+const ui=getGroupStatus(group)
+if(!ui) return ""
+
+const first=group[0]
+const storedTotal=Number(first.orderTotal)
+const computedTotal=group.reduce((sum,item)=>{
+const qty=Number(item.quantity)||0
+const price=Number(item.pricePerKg)||0
+const lineTotal=Number(item.totalPrice)
+const itemTotal=Number(item.itemTotal)
+const delivery=Number(item.deliveryCharge)||0
+if(Number.isFinite(lineTotal) && lineTotal>0) return sum+lineTotal
+if(Number.isFinite(itemTotal) && itemTotal>0) return sum+itemTotal+delivery
+return sum+(qty*price)+delivery
+},0)
+const finalTotal=(Number.isFinite(storedTotal) && storedTotal>0)?storedTotal:computedTotal
+const itemsHtml=group.map(item=>`
+  <div class="order-group-item">
+    <span>${item.cropName} x ${item.quantity}kg</span>
+  </div>
+`).join("")
+
+return `
+<div class="live-order-item">
+  <div class="live-order-header">
+    <div>
+      <strong>Order (${group.length} item${group.length>1?"s":""})</strong>
+      <div class="muted">Final Price: Rs ${finalTotal}</div>
+    </div>
+    <span class="status-pill ${ui.className}">${ui.text}</span>
+  </div>
+  <div class="order-group-items">${itemsHtml}</div>
+</div>
+`
+}).join("")
+
+if(countEl) countEl.innerText=String(groups.length)
+}
+
+function startLiveOrdersListener(userId){
+stopLiveOrdersListener()
+
+const primaryQuery=db.collection("orders")
+.where("consumerId","==",userId)
+.orderBy("createdAt","desc")
+.limit(20)
+
+liveOrdersUnsubscribe=primaryQuery.onSnapshot((snapshot)=>{
+const orders=snapshot.docs
+.map(d=>({id:d.id,...d.data()}))
+.filter(order=>!!getStatusUI(order.status))
+
+renderLiveOrders(orders)
+},(error)=>{
+console.error("Live orders listener error:",error)
+
+const fallbackQuery=db.collection("orders")
+.where("consumerId","==",userId)
+.limit(50)
+
+liveOrdersUnsubscribe=fallbackQuery.onSnapshot((fallbackSnapshot)=>{
+const orders=fallbackSnapshot.docs
+.map(d=>({id:d.id,...d.data()}))
+.filter(order=>!!getStatusUI(order.status))
+.sort((a,b)=>{
+const aSec=a.createdAt&&a.createdAt.seconds?a.createdAt.seconds:0
+const bSec=b.createdAt&&b.createdAt.seconds?b.createdAt.seconds:0
+return bSec-aSec
+})
+
+renderLiveOrders(orders)
+},(fallbackError)=>{
+console.error("Live orders fallback error:",fallbackError)
+document.getElementById("liveOrdersList").innerHTML='<p class="muted">Unable to load live orders.</p>'
+})
+})
+}
+
+async function confirmOrder(){
+const user=auth.currentUser
+if(!user) return alert("Login first")
+
+const summary=calculateCartSummary()
+const orderGroupId=`${user.uid}-${Date.now()}`
+
+for(let i=0;i<cart.length;i++){
+const item=cart[i]
+const itemTotal=item.qty*item.price
+const itemDelivery=i===0?summary.delivery:0
+
+await db.collection("orders").add({
+consumerId:user.uid,
+orderGroupId:orderGroupId,
+farmerId:item.farmerId,
+cropId:item.id,
+cropName:item.name,
+quantity:item.qty,
+pricePerKg:item.price,
+itemTotal:itemTotal,
+deliveryCharge:itemDelivery,
+totalPrice:itemTotal+itemDelivery,
+orderSubtotal:summary.subtotal,
+orderTotal:summary.total,
+status:"pending",
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+})
+
+const doc=await db.collection("inventory").doc(item.id).get()
+const data=doc.data()
+
+await db.collection("inventory").doc(item.id).update({
+quantity:data.quantity-item.qty
+})
+}
+
+cart=[]
+document.getElementById("cartCount").innerText=0
+closeOrderModal()
+alert(`Order placed. Total: Rs ${summary.total}`)
+loadProducts()
+}
+</script>
+
+</body>
+</html>

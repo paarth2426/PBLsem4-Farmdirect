@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FarmDirect | Fresh From Farmers</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{background:#f8fafc;color:#1e293b;overflow-x:hidden}
+header{position:fixed;width:100%;top:0;background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);display:flex;justify-content:space-between;align-items:center;padding:20px 8%;z-index:1000;border-bottom:1px solid #e2e8f0}
+.logo{font-size:24px;font-weight:700;color:#16a34a}
+nav a{text-decoration:none;margin:0 15px;color:#334155;font-weight:500;transition:0.3s}
+nav a:hover{color:#16a34a}
+.btn{padding:10px 22px;border-radius:8px;border:none;cursor:pointer;font-weight:500}
+.btn-primary{background:#16a34a;color:white}
+.btn-outline{background:transparent;border:2px solid #16a34a;color:#16a34a}
+.hero{display:flex;align-items:center;justify-content:space-between;padding:150px 8% 100px;background:linear-gradient(120deg,#dcfce7,#f0fdf4)}
+.hero-text{max-width:550px}
+.hero-text h1{font-size:48px;font-weight:700;line-height:1.2;margin-bottom:20px}
+.hero-text p{font-size:18px;color:#475569;margin-bottom:30px}
+.hero img{width:500px;border-radius:20px;box-shadow:0 20px 40px rgba(0,0,0,0.1)}
+.section{padding:100px 8%}
+.section-title{text-align:center;margin-bottom:60px}
+.section-title h2{font-size:36px;font-weight:700;margin-bottom:10px}
+.section-title p{color:#64748b}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:30px}
+.card{background:white;padding:40px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,0.05);transition:0.4s}
+.card:hover{transform:translateY(-10px);box-shadow:0 20px 40px rgba(0,0,0,0.1)}
+.card h3{margin-bottom:15px;font-size:20px}
+.card p{color:#64748b}
+.stats{display:flex;justify-content:space-between;flex-wrap:wrap;background:#16a34a;color:white;border-radius:20px;padding:60px 8%}
+.stat{flex:1;min-width:200px;text-align:center}
+.stat h3{font-size:40px;margin-bottom:10px}
+.cta{background:linear-gradient(120deg,#16a34a,#15803d);color:white;text-align:center;padding:100px 8%}
+.cta h2{font-size:36px;margin-bottom:20px}
+footer{background:#0f172a;color:#cbd5e1;padding:50px 8%;display:flex;justify-content:space-between;flex-wrap:wrap}
+.footer-col{margin-bottom:30px}
+.footer-col h4{margin-bottom:15px;color:white}
+.footer-col a{display:block;color:#cbd5e1;text-decoration:none;margin-bottom:8px}
+.footer-col a:hover{color:white}
+@media(max-width:900px){
+.hero{flex-direction:column;text-align:center}
+.hero img{margin-top:40px;width:100%}
+.stats{flex-direction:column;gap:30px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div id="google_translate_element"></div>
+<div class="logo">FarmDirect</div>
+<nav>
+<a href="#">Home</a>
+<a href="#">How It Works</a>
+<a href="#">Farmers</a>
+<a href="#">Contact</a>
+<button class="btn btn-outline">Login</button>
+<button class="btn btn-primary">Get Started</button>
+</nav>
+</header>
+
+<section class="hero">
+<div class="hero-text">
+<h1>Fresh Produce. Direct From Farmers.</h1>
+<p>Connecting local farmers directly to urban homes. No middlemen. No warehouses. Just fresh fruits and vegetables delivered straight from the source.</p>
+<button class="btn btn-primary">Order Now</button>
+<button class="btn btn-outline">Become a Farmer Partner</button>
+</div>
+<img src="https://images.unsplash.com/photo-1606787366850-de6330128bfc" alt="Fresh Vegetables">
+</section>
+
+<section class="section">
+<div class="section-title">
+<h2>Why Choose FarmDirect?</h2>
+<p>Built to empower farmers and deliver unmatched freshness to customers.</p>
+</div>
+<div class="features">
+<div class="card">
+<h3>Farm to Doorstep</h3>
+<p>Produce harvested and delivered within 24 hours ensuring maximum freshness and quality.</p>
+</div>
+<div class="card">
+<h3>Fair Pricing</h3>
+<p>Farmers earn more while customers pay less by eliminating middlemen.</p>
+</div>
+<div class="card">
+<h3>Live Order Tracking</h3>
+<p>Track your delivery in real-time from farm pickup to your doorstep.</p>
+</div>
+<div class="card">
+<h3>Subscription Plans</h3>
+<p>Weekly or monthly fruit and vegetable baskets tailored to your family needs.</p>
+</div>
+</div>
+</section>
+
+<section class="stats">
+<div class="stat">
+<h3>500+</h3>
+<p>Partner Farmers</p>
+</div>
+<div class="stat">
+<h3>10K+</h3>
+<p>Happy Customers</p>
+</div>
+<div class="stat">
+<h3>50+</h3>
+<p>Cities Covered</p>
+</div>
+<div class="stat">
+<h3>99%</h3>
+<p>Freshness Guarantee</p>
+</div>
+</section>
+
+<section class="cta">
+<h2>Join The Farm-to-Home Revolution</h2>
+<p>Experience fresher produce while supporting local farmers.</p>
+<br>
+<button class="btn btn-primary">Download App</button>
+</section>
+
+<footer>
+<div class="footer-col">
+<h4>FarmDirect</h4>
+<p>Connecting farms to families across India.</p>
+</div>
+<div class="footer-col">
+<h4>Company</h4>
+<a href="#">About Us</a>
+<a href="#">Careers</a>
+<a href="#">Blog</a>
+</div>
+<div class="footer-col">
+<h4>Support</h4>
+<a href="#">Help Center</a>
+<a href="#">Terms of Service</a>
+<a href="#">Privacy Policy</a>
+</div>
+<div class="footer-col">
+<h4>Contact</h4>
+<a href="#">support@farmdirect.in</a>
+<a href="#">+91 98765 43210</a>
+</div>
+</footer>
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+
+<script>
+// Your Firebase configuration (from Step 2)
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_AUTH_DOMAIN",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_STORAGE_BUCKET",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+// Initialize Firebase
+firebase.initializeApp(firebaseConfig);
+
+// Initialize services
+const auth = firebase.auth();
+const db = firebase.firestore();
+const storage = firebase.storage();
+
+// Authentication state observer
+auth.onAuthStateChanged((user) => {
+  if (user) {
+    console.log("User logged in:", user.email);
+    // Update UI for logged-in user
+    document.querySelector('.btn-outline').textContent = 'My Account';
+    document.querySelector('.btn-primary').textContent = 'Order Now';
+  } else {
+    console.log("User logged out");
+  }
+});
+
+// Sign Up Function
+async function signUp(email, password, userType, name) {
+  try {
+    const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+    const user = userCredential.user;
+    
+    // Create user profile in Firestore
+    await db.collection('users').doc(user.uid).set({
+      name: name,
+      email: email,
+      userType: userType,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      status: 'active'
+    });
+    
+    alert('Sign up successful!');
+    return user;
+  } catch (error) {
+    console.error('Error signing up:', error);
+    alert(error.message);
+  }
+}
+
+// Sign In Function
+async function signIn(email, password) {
+  try {
+    const userCredential = await auth.signInWithEmailAndPassword(email, password);
+    alert('Login successful!');
+    return userCredential.user;
+  } catch (error) {
+    console.error('Error signing in:', error);
+    alert(error.message);
+  }
+}
+
+// Sign Out Function
+function signOut() {
+  auth.signOut().then(() => {
+    alert('Logged out successfully');
+    location.reload();
+  });
+}
+</script>
+<script type="text/javascript">
+function googleTranslateElementInit() {
+  new google.translate.TranslateElement({
+    pageLanguage: 'en',
+    includedLanguages: 'en,hi,mr,bn,ta,te,kn,ml,gu,pa',
+    layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+  }, 'google_translate_element');
+}
+</script>
+
+<script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FarmDirect | Farm Setup Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{background:#f8fafc;color:#1e293b;line-height:1.6}
+header{position:sticky;top:0;z-index:1000;background:#ffffffee;backdrop-filter:blur(8px);border-bottom:1px solid #e2e8f0}
+.header-wrap{max-width:1100px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:22px;font-weight:700;color:#16a34a}
+.brand span{font-size:13px;color:#64748b;font-weight:500}
+.btn{padding:10px 16px;border:none;border-radius:8px;cursor:pointer;font-weight:600;text-decoration:none;display:inline-block}
+.btn-primary{background:#16a34a;color:#fff}
+.btn-outline{background:#fff;color:#16a34a;border:2px solid #16a34a}
+main{max-width:1100px;margin:auto;padding:32px 20px 60px}
+.hero{background:linear-gradient(120deg,#dcfce7,#f0fdf4);border:1px solid #bbf7d0;border-radius:20px;padding:28px}
+.hero h1{font-size:34px;line-height:1.2;margin-bottom:10px}
+.hero p{color:#334155;max-width:850px}
+.quick-links{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px}
+.section{margin-top:28px}
+.section h2{font-size:24px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;box-shadow:0 8px 20px rgba(0,0,0,0.03)}
+.card h3{font-size:18px;margin-bottom:8px}
+.card p{color:#475569}
+.card ul{margin-top:8px;padding-left:18px;color:#475569}
+.note{background:#ecfeff;border:1px solid #a5f3fc;border-radius:12px;padding:14px;color:#0f172a;margin-top:14px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.step{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px}
+.step b{display:block;color:#16a34a;margin-bottom:4px}
+footer{margin-top:34px;background:#0f172a;color:#cbd5e1;padding:24px;border-radius:14px}
+footer p{margin-bottom:10px}
+.footer-links{display:flex;flex-wrap:wrap;gap:10px}
+.footer-links a{color:#fff;text-decoration:none;border:1px solid #334155;padding:8px 12px;border-radius:8px}
+@media(max-width:900px){
+.grid{grid-template-columns:1fr}
+.steps{grid-template-columns:1fr 1fr}
+.hero h1{font-size:28px}
+}
+@media(max-width:560px){
+.steps{grid-template-columns:1fr}
+.header-wrap{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-wrap">
+    <div class="brand">FarmDirect <span>Farm Setup Guide</span></div>
+    <div>
+      <a class="btn btn-outline" href="farmer.html">Back to Farmer Dashboard</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Set Up Your Farm Dashboard in Minutes</h1>
+    <p>This guide walks you through every feature in FarmDirect: logging in, adding crop inventory, planning harvests, receiving orders, and daily operations so you can sell smoothly and keep your farm data updated.</p>
+    <div class="quick-links">
+      <a class="btn btn-primary" href="add-crop.html">Open Crop Inventory</a>
+      <a class="btn btn-outline" href="harvestplanner.html">Open Harvest Planner</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>1. Account Access</h2>
+    <div class="card">
+      <h3>Login and Signup</h3>
+      <p>Use your email and password to sign in. If you are new, use Signup first and then Login. When signed in, your dashboard loads your farm-specific data from Firebase.</p>
+      <ul>
+        <li>Login button signs you in with your saved account.</li>
+        <li>Signup creates a new farmer account.</li>
+        <li>Logout in the top bar safely ends your session.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>2. Crop Inventory</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Add New Crops</h3>
+        <p>Use the Inventory page to add each crop with quantity and price. This is the base data customers see when browsing available produce.</p>
+        <ul>
+          <li>Crop name (example: Tomato, Onion).</li>
+          <li>Quantity in kg.</li>
+          <li>Selling price.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Update and Manage</h3>
+        <p>Edit quantities after sales or harvest updates. Remove crops that are sold out or no longer available to keep listings accurate.</p>
+        <ul>
+          <li>Update quantity regularly.</li>
+          <li>Update price when market changes.</li>
+          <li>Delete outdated entries.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>3. Harvest Planner</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Plan Future Harvests</h3>
+        <p>Add crop plans with planting date, expected harvest date, acreage, and expected yield. This helps you forecast supply in advance.</p>
+      </div>
+      <div class="card">
+        <h3>Track Readiness Status</h3>
+        <p>The dashboard shows harvest stages like Growing, Almost ready, and Ready based on the planned harvest date.</p>
+      </div>
+    </div>
+    <div class="note">Tip: Keep your harvest dates current. Accurate planning improves order acceptance and buyer trust.</div>
+  </section>
+
+  <section class="section">
+    <h2>4. Receiving Orders</h2>
+    <div class="card">
+      <h3>Pending Orders Workflow</h3>
+      <p>Incoming customer requests appear in Pending Orders. Review requested crops and available stock before fulfilling.</p>
+      <ul>
+        <li>Check pending count in the dashboard chip.</li>
+        <li>Ensure inventory quantity is enough before confirmation.</li>
+        <li>Update inventory after each fulfilled order.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>5. Suggested Daily Routine</h2>
+    <div class="steps">
+      <div class="step"><b>Step 1</b>Login and check pending orders.</div>
+      <div class="step"><b>Step 2</b>Update inventory quantities and prices.</div>
+      <div class="step"><b>Step 3</b>Review harvest plan countdowns.</div>
+      <div class="step"><b>Step 4</b>Add new crop entries after harvest.</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>6. Common Issues</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Login not working</h3>
+        <p>Check email/password and ensure your Firebase project keys are correct in each page script.</p>
+      </div>
+      <div class="card">
+        <h3>Data not loading</h3>
+        <p>Verify Firestore rules, internet connection, and that you are signed in with the same account used to add data.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Need to continue setup? Use these pages directly:</p>
+    <div class="footer-links">
+      <a href="farmer.html">Farmer Dashboard</a>
+      <a href="add-crop.html">Crop Inventory</a>
+      <a href="harvestplanner.html">Harvest Planner</a>
+      <a href="login.html">Login Page</a>
+    </div>
+  </footer>
+</main>
+</body>
+</html>
